@@ -1,3 +1,10 @@
-# scratch.py Wiki
+Do you speak English? Then click [here](https://github.com/kakeruzoku/scapi/wiki/en_docs)
 
-準備中…
+# scapi WIKI
+
+scapiはScratchのAPIを使うためのライブラリです。
+
+## 特徴
+- `await` `async` を使用した非同期処理
+- `AsyncGenerator` を使用したデータの取得
+- 型ヒントの使用
