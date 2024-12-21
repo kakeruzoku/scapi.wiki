@@ -1,0 +1,3 @@
+# scratch.py Wiki
+
+準備中…
