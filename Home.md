@@ -8,3 +8,5 @@ scapiはScratchのAPIを使うためのライブラリです。
 - `await` `async` を使用した非同期処理
 - `AsyncGenerator` を使用したデータの取得
 - 型ヒントの使用
+
+完全なWikiは[こちら](https://github.com/kakeruzoku/scapi/wiki/ja_docs )
