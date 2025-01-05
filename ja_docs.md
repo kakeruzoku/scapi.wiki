@@ -148,7 +148,7 @@ await get_studio(studio_id:int) -> Studio
 
 ```
 ### SessionStatus
-```
+```py
 
 class SessionStatus: #アカウントの状態
 
@@ -452,7 +452,92 @@ ForumCategoryType.value_of(target_value:int) -> ForumCategoryType #カテゴリI
 
 ## Activity
 
+```py
+class Activity: #なんかのイベントを表す
+
+Activity.id:int #ID
+Activity.type:ActivityType #種類
+Activity.actor:User|None #実行者
+Activity.target:Comment|Studio|Project|User|None #結果としてできたもの/場所
+Activity.place:Studio|Project|User|None #場所
+Activity.datetime:datetime.datetime #実行された時間
+```
+**注意点**
+- Userのアクティビティは時間が正確ではない(値は予想されるなかで一番遅い時間)
+- StudioBecome***** は(Scratchの仕様上) actorがなった人、targetがさせた人になる(=逆)
+- actor等のオブジェクトは完ぺきではない。エラーが出たら.update()しとくべき。
+- ActivityType.unknown / warnings.warn / エラー が出たらissesで報告お願いします。
+
+### ActivityType
+valueは変更されることがあります！
+```py
+class ActivityType(Enum):
+#[message/User/Studio/feed]
+unknown=0
+
+#Studio Activity
+StudioBecomeCurator=1 #[x o o o]
+StudioBecomeManager=2 #[o o o o]
+StudioBecomeHost=3 #[o x o o]
+StudioInviteCurator=4 #[o x x x]
+
+StudioRemoveCurator=5 #[x x o x]
+StudioRemoveProject=6 #[x x o x]
+
+StudioAddProject=7 #[x o o x]
+
+StudioUpdate=8 #[x x o x]
+StudioActivity=9 #[o x x x]
+StudioFollow=10 #[x o x x]
+
+#project
+ProjectLove=11 #[o o x x]
+ProjectFavorite=12 #[o o x x]
+ProjectShare=13 #[x o x o]
+ProjectRemix=14 #[x x x o]
+
+#User Activity
+UserFollowing=15 #[o o x o]
+
+#Forum
+ForumPost=16 #[o x x x]
+
+#Comment
+Comment=17 #[o x x x]
+
+```
+
 ## classroom
+
+```py
+Classroom = await get_classroom(classroom_id:int,*,ClientSession=None)
+Classroom = await get_classroom_by_token(class_token:str,*,ClientSession=None)
+Classroom = create_Partial_classroom(class_id:int,class_token:str|None=None,*,ClientSession:common.ClientSession|None=None,session:Session|None=None)
+
+class Classroom(base._BaseSiteAPI): #クラスを表す
+
+Classroom.id:int#ID
+Classroom.classtoken:str|None #招待token
+Classroom.title:str #タイトル
+Classroom._created:str
+Classroom.created:datetime.datetime #作成日時
+Classroom.educator:User #先生
+
+await studio_count() #クラススタジオ数
+async for studios(start_page=1, end_page=1) -> Studio #クラススタジオ
+await student_count() #生徒数
+async for students(start_page=1, end_page=1) -> Studio #生徒
+await create_student_account(
+  username:str, #登録したいユーザー名
+  password:str, #パスワード
+  birth_day:datetime.date, #誕生日
+  gender:str, #性別
+  country:str #国
+) -> Session #作成されたアカウント
+#↑1IPで90垢程度で429らしいです
+
+
+```
 
 # イベント
 ## BaseEvent
@@ -469,13 +554,13 @@ def event_name(): #引数の数とかはいろいろある 最後に *arg つけ
 # on_ready→準備できたらつく
 
 run(
-  is_task=True, #asyncio.runで中に入っているなら「True」でなければ「False」(project取得とかでだいたいTrueになるはず)
+  is_task=True, #asyncio.runで中に入っているなら「True」でなければ「False」(project取得とかでだいたい中に入ってるはず)
 )
 
 #実行しているタスクのブロッキングを行いたい場合(is_task=True のみ)、awaitをつけるだけ(taskにawaitをしてる)
 await run()
 
-stop() #停止させる
+stop() #停止させる。ブロッキングからも抜け出す
 ```
 ## CommentEvent
 ```py
@@ -483,7 +568,7 @@ stop() #停止させる
 
 import scapi
 async def run():
-    u = await get_user("-25kakeru-25")
+    u = await scapi.get_user("-25kakeru-25")
     event = u.comment_event()
 
     @event.event
@@ -506,7 +591,7 @@ asyncio.run(run())
 
 import scapi
 async def run():
-    u = await get_user("-25kakeru-25")
+    u = await scapi.get_user("-25kakeru-25")
     event = u.message_event()
 
     @event.event
@@ -519,6 +604,28 @@ async def run():
 
     await event.run()
     await u.session_close()
+
+asyncio.run(run())
+```
+
+```py
+#メッセージ でイベントを作れる
+
+import scapi
+async def run():
+    s = await scapi.login("username","password")
+    event = s.message_event()
+
+    @event.event
+    def on_ready():
+        print("running...")
+
+    @event.event
+    def on_activity(activity):
+      print(activity)
+
+    await event.run()
+    await s.session_close()
 
 asyncio.run(run())
 ```
