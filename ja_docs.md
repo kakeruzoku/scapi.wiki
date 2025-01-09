@@ -1,5 +1,7 @@
 # Scapi Wikiへようこそ！
 
+非同期実行について知りたい場合は[こちら](https://github.com/kakeruzoku/scapi/wiki/what_is_async )
+
 # インストール
 コマンドプロンプト/シェルで以下のコマンドを実行:
 ```
@@ -96,7 +98,7 @@ await _BaseSiteAPI.link_session(
 ## Session
 
 ```py
-await scapi.login(username;str,password:str)  -> Session
+await scapi.login(username;str,password:str) -> Session
 """
 ログインする。通信セッションは必ず作成されます。
 ライブラリはパスワードを保存しません。
