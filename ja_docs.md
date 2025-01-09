@@ -37,6 +37,9 @@ class ClientSession(aiohttp.ClientSession): #通信を簡単にするクラス
 ClientSession.header -> dict #[property] ヘッダー情報
 ClientSession.cookie -> dict #[property] クッキー情報
 
+set_proxy(self,url:str|None=None,auth:aiohttp.BasicAuth|None=None)
+#プロキシ設定
+
 await get(
   url:str, #送信したいURL
   *,
@@ -539,6 +542,58 @@ await create_student_account(
 
 ```
 
+# Cloud
+## _BaseCloud
+```py
+class _BaseCloud:
+
+_BaseCloud.is_connect -> bool #[property] 接続しているか
+_BaseCloud.websocket -> aiohttp.ClientWebSocketResponse|None #[property] Websocketを表す
+
+await connect(
+  timeout:int=10 #接続時のタイムアウト時間
+) #接続する。(接続するまでブロッキング)
+
+get_vars() -> dict #変数を取得する。
+
+await set_var(
+  variable:str, #変数名
+  value:str|float|int #値
+):
+
+await set_vars(
+  data:dict[str,str|float|int] #保存したいデータリスト
+)
+
+await close() #閉じる
+
+# with 文が使用できます(自動開閉) 詳しくはそれぞれの例を参照
+
+```
+
+## TurboWarpCloud
+
+```py
+get_tw_cloud(
+  project_id:int|str,
+  clientsession:common.ClientSession|None=None,
+  purpose:str="unknown", #ターボワープクラウドを使う理由
+  contact:str="unknown", #連絡先
+  server_url:str="wss://clouddata.turbowarp.org"
+) -> TurboWarpCloud:
+
+#例
+import scapi
+import asyncio
+from pprint import pprint
+
+async def do():
+    async with scapi.get_tw_cloud(612229554) as tw:
+        for i in range(100):
+            pprint(tw.get_vars())
+            await asyncio.sleep(0.1)
+```
+
 # イベント
 ## BaseEvent
 ```py
@@ -632,6 +687,28 @@ asyncio.run(run())
 
 
 # その他のツール
+## API
+```py
+await send_password_reset_email( #パスワード再設定メール致を送る
+  clientsession:common.ClientSession,
+  username:str="",
+  email:str=""
+) -> bool #送信できたか
+
+await check_username(username:str,clientsession:common.ClientSession) -> str
+await check_password(password:str,clientsession:common.ClientSession) -> str
+
+#型ヒントつけてます vscodeとか使うとわかると思う
+await total_site_stats(clientsession:common.ClientSession) -> dict
+await monthly_site_traffic(clientsession:common.ClientSession) -> dict
+await monthly_activity(clientsession:common.ClientSession) -> dict
+
+#翻訳 音声
+await translation(language:str,text:str,clientsession:common.ClientSession) -> str
+await tts(language:str,text:str,type:Literal["male","female"],clientsession:common.ClientSession) -> bytes:
+```
+
+## 変換とか
 ```py
 scapi.split(
   raw:str, #探したい対象
