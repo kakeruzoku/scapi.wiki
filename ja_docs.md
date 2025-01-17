@@ -326,18 +326,18 @@ await edit(
   title:str|None=None, #タイトル
   description:str|None=None #説明
 ) #編集する
-await open_adding_project(is_open:bool=True) -> bool #プロジェクト欄を開ける(閉める)
+await open_adding_project(is_open:bool=True) #プロジェクト欄を開ける(閉める)
 await open_comment(
   is_open:bool=True, #開けるか
   is_update:bool=False #確実に状況を反映するか(toggle-commentsだけなので、確実に変えたいか)
-) -> bool: #コメントを開け閉めする。返り値は変更をリクエストしたか
+):
 
-await invite(username:str) -> bool #招待する
-await accept_invite() -> bool #招待を承認する
-await promote(username:str) -> bool #マネージャーに上げる
-await remove_user(username:str) -> bool #ユーザーを削除する
+await invite(username:str) #招待する
+await accept_invite() #招待を承認する
+await promote(username:str) #マネージャーに上げる
+await remove_user(username:str) #ユーザーを削除する
 await transfer_ownership(username:str,password:str) #オーナー権限を渡す
-await leave(username:str) -> bool #抜ける
+await leave(username:str) #抜ける
 
 await add_project(project_id:int) #プロジェクト入れる
 await remove_project(project_id:int) #プロジェクト削除
@@ -403,7 +403,7 @@ async for get_comments(start_page=1, end_page=1) -> Comment #コメントリス�
 await post_comment(content:str, *, parent_id="", commentee_id="") -> Comment: #コメントを投稿する
 comment_event() -> CommentEvent #コメントイベントを作成する。
 
-await toggle_comment(self) -> bool #コメントのオンオフ切り替える
+await toggle_comment(self)#コメントのオンオフ切り替える
 await edit(
   about_me:str|None=None, #私について
   wiwo:str|None=None, #私が取り組んでいること
@@ -567,6 +567,8 @@ await set_vars(
   data:dict[str,str|float|int] #保存したいデータリスト
 )
 
+event(reconnection_count: int = 10) #クラウドイベントを生成
+
 await close() #閉じる
 
 # with 文が使用できます(自動開閉) 詳しくはそれぞれの例を参照
@@ -684,6 +686,27 @@ async def run():
     await event.run()
     await s.session_close()
 
+asyncio.run(run())
+```
+
+## CloudEvent
+```py
+#クラウド変数のイベント
+
+import scapi
+async def do():
+    async with scapi.get_tw_cloud(612229554) as tw:
+        event = tw.event()
+
+        @event.event
+        def on_ready():
+            print("running...")
+
+        @event.event
+        def on_set(variable,value):
+            print("set",variable,value)
+
+        await event.run()
 asyncio.run(run())
 ```
 
